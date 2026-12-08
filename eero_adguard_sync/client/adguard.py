@@ -19,11 +19,12 @@ class AdGuardClient:
         server_ip: str,
         auto_auth: bool = False,
         credentials: AdGuardCredentialSet = None,
+        timeout: float = 10.0,
     ):
         if not server_ip.endswith("/"):
             server_ip += "/"
         server_url = urlparse(server_ip, "http").geturl().replace("///", "//")
-        self.session = BaseURLSession(server_url)
+        self.session = BaseURLSession(server_url, timeout=timeout)
         self.__logged_in = False
         if auto_auth:
             if not isinstance(credentials, AdGuardCredentialSet):

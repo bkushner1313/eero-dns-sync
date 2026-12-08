@@ -1,6 +1,7 @@
 import os
 
 import eero
+import click
 
 from eero_adguard_sync.utils import app_paths
 from eero_adguard_sync.models import EeroClientDevice, EeroNetworkDevice
@@ -57,6 +58,7 @@ class EeroClient(eero.Eero):
         devices: list[EeroClientDevice] = []
         for device in self.devices(network):
             new_device = {}
+            click.echo(device)
             for key in self.device_model_fields:
                 new_device[key] = device[key]
             if new_device["nickname"]:

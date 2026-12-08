@@ -1,7 +1,11 @@
 from setuptools import setup, find_packages
 
 with open("requirements.txt", "r") as infile:
-    requirements = [i.strip() for i in infile.readlines()]
+    requirements = [
+        line.strip()
+        for line in infile
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
 
 with open("VERSION", "r") as infile:
     version = infile.read().strip()
@@ -20,6 +24,13 @@ setup(
     url="https://github.com/amickael/eero-adguard-sync",
     classifiers=[
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
@@ -28,6 +39,6 @@ setup(
     entry_points={
         "console_scripts": ["eag-sync=eero_adguard_sync.__main__:cli"],
     },
-    python_requires=">=3.7",
+    python_requires=">=3.8",
     include_package_data=True,
 )

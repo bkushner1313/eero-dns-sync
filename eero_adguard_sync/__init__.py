@@ -1,7 +1,10 @@
-from pkg_resources import get_distribution, DistributionNotFound
-
+from importlib.metadata import PackageNotFoundError, version
 
 try:
-    VERSION = get_distribution("eero-adguard-sync").version
-except DistributionNotFound:
-    VERSION = "__missing__"
+    # ``version()`` is the modern importlib.metadata API and is available on
+    # every supported Python version (3.8+).
+    VERSION = version("eero-adguard-sync")
+except PackageNotFoundError:
+    # Fall back to the project version when the distribution metadata is not
+    # installed (e.g. running from a source checkout).
+    VERSION = "0.3.3"
