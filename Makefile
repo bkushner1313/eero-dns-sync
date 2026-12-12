@@ -11,7 +11,7 @@ PIP ?= pip
 # Extra arguments forwarded to the CLI targets (run/sync/clear).
 ARGS ?=
 
-.PHONY: help install install-dev dev lint format fmt test test-fast check run sync clear build publish clean distclean
+.PHONY: help venv install install-dev dev lint format fmt test test-fast check run sync clear build publish clean distclean
 
 help: ## Show this help
 	@printf '%s\n' \
@@ -19,6 +19,7 @@ help: ## Show this help
 		'' \
 		'Developer targets:' \
 		'  help         Show this help (default target)' \
+		'  venv         Create an isolated .venv with project + dev dependencies' \
 		'  install      Install the package in editable mode (pip install -e .)' \
 		'  install-dev  Install the package plus dev/quality/build dependencies' \
 		'  dev          Alias for install-dev' \
@@ -38,9 +39,10 @@ help: ## Show this help
 		'Tips:' \
 		'  - In VS Code, run the make: tasks from the Command Palette' \
 		'    (Cmd/Ctrl+Shift+P, then Tasks: Run Task).' \
-		'  - Use the Run eero_adguard_sync CLI and Debug launch configs' \
+		'  - Use the Run eero_dns_sync CLI and Debug launch configs' \
 		'    from the Debug panel.' \
-		'  - Override the interpreter: make PYTHON=python3.11 install'
+		'  - Override the interpreter: make PYTHON=python3.11 install' \
+		'  - For a clean, reproducible env, use: make venv (a compatible pytest)'
 
 install: ## Install the package in editable mode
 	$(PYTHON) -m pip install -e .
@@ -49,6 +51,13 @@ install-dev: install ## Install the package plus dev dependencies
 	$(PYTHON) -m pip install -r requirements-dev.txt
 
 dev: install-dev ## Alias: install the package plus dev dependencies
+
+venv: ## Create an isolated .venv with project + dev dependencies
+	$(PYTHON) -m venv .venv
+	.venv/bin/python -m pip install -q --upgrade pip
+	.venv/bin/python -m pip install -q -e . -r requirements-dev.txt
+	echo 'Use it:  source .venv/bin/activate   or   make PYTHON=.venv/bin/python test'
+
 
 lint: ## Lint the project with ruff
 	$(PYTHON) -m ruff check .
@@ -67,13 +76,13 @@ test-fast: ## Run the test suite quickly
 check: lint test ## Lint and run the test suite (local CI gate)
 
 run: ## Run the CLI (e.g. make run ARGS='--version')
-	$(PYTHON) -m eero_adguard_sync $(ARGS)
+	$(PYTHON) -m eero_dns_sync $(ARGS)
 
 sync: ## Run the sync CLI subcommand (extra flags via ARGS)
-	$(PYTHON) -m eero_adguard_sync sync $(ARGS)
+	$(PYTHON) -m eero_dns_sync sync $(ARGS)
 
 clear: ## Run the clear CLI subcommand (extra flags via ARGS)
-	$(PYTHON) -m eero_adguard_sync clear $(ARGS)
+	$(PYTHON) -m eero_dns_sync clear $(ARGS)
 
 build: ## Build distribution artifacts (sdist + wheel)
 	$(PYTHON) -m build

@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
 with open("requirements.txt", "r") as infile:
     requirements = [
@@ -14,14 +14,14 @@ with open("README.md", "r") as infile:
     long_description = infile.read()
 
 setup(
-    name="eero-adguard-sync",
+    name="eero-dns-sync",
     version=version,
     author="Andrew Mickael",
     author_email="andrew.mickael@gmail.com",
     description="Sync Eero DHCP client list to AdGuard Home",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/amickael/eero-adguard-sync",
+    url="https://github.com/bkushner1313/eero-dns-sync",
     classifiers=[
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.8",
@@ -37,7 +37,12 @@ setup(
     packages=find_packages(),
     install_requires=requirements,
     entry_points={
-        "console_scripts": ["eag-sync=eero_adguard_sync.__main__:cli"],
+        "console_scripts": [
+            # The project's own name (used by the Docker / unRAID entry-points).
+            "eero-sync=eero_dns_sync.main:cli",
+            # Legacy name kept for backwards compatibility.
+            "eag-sync=eero_dns_sync.__main__:cli",
+        ],
     },
     python_requires=">=3.8",
     include_package_data=True,

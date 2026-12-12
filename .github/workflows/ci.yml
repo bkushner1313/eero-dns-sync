@@ -1,0 +1,67 @@
+# Continuous integration for eero-dns-sync.
+#
+# Runs on every push to master and on pull requests so the rename / feature
+# work is gated by the test suite and a clean image build before merge.
+#
+# This is deliberately separate from `python-publish.yml`, which only runs when a
+# GitHub release is published. See that workflow for the PyPI + Docker Hub
+# publish steps.
+#
+# For more information see:
+# https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The image ships on 3.12; the package supports 3.8+.
+        python-version: ['3.9', '3.11', '3.12']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Test (pytest)
+        run: pytest
+
+  docker:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Build the canonical source-built image. Its context MUST be the
+      # repository root so `COPY . .` can see the package, requirements.txt,
+      # VERSION, and the docker/ helpers it copies in.
+      - name: Build image
+        run: docker build -t eero-dns-sync:ci .
